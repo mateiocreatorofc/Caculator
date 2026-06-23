@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Retrô 1989</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+        
+        body { 
+            background-color: #3e4a42; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh;
+            background-image: radial-gradient(#536659 20%, transparent 20%), radial-gradient(#536659 20%, transparent 20%);
+            background-size: 8px 8px;
+            background-position: 0 0, 4px 4px;
+        }
+
+        /* Corpo da Calculadora Oitentista */
+        .calculadora {
+            background-color: #d1c7bd;
+            width: 320px;
+            padding: 25px;
+            border-radius: 6px;
+            box-shadow: 
+                inset -3px -3px 0px #8b8074,
+                inset 3px 3px 0px #fff,
+                8px 12px 0px rgba(0, 0, 0, 0.4);
+            border: 1px solid #a39689;
+        }
+
+        .marca {
+            font-size: 11px;
+            font-weight: bold;
+            color: #5e544a;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Display de Cristal Líquido (LCD) antigo */
+        .display-container {
+            background-color: #9ca38f;
+            padding: 12px;
+            border-radius: 4px;
+            box-shadow: inset 3px 3px 5px rgba(0,0,0,0.5), inset -2px -2px 0px #fff;
+            margin-bottom: 25px;
+            border: 2px solid #7d8571;
+        }
+
+        #display {
+            width: 100%;
+            height: 50px;
+            background: transparent;
+            border: none;
+            text-align: right;
+            font-size: 32px;
+            color: #2b3026;
+            font-weight: bold;
+            outline: none;
+            padding-right: 5px;
+            letter-spacing: 1px;
+        }
+
+        /* Grade de Botões */
+        .teclado {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        /* Botões Estilo Plástico Injetado */
+        button {
+            height: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            background-color: #4a4540;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 
+                inset 1px 1px 0px #736b63,
+                bottom 3px 0px #24211e,
+                0px 3px 0px #24211e;
+            position: relative;
+        }
+
+        button:active {
+            top: 3px;
+            box-shadow: inset 1px 1px 2px rgba(0,0,0,0.6);
+        }
+
+        /* Cores dos botões específicos */
+        button.numero {
+            background-color: #eae3d9;
+            color: #333;
+            box-shadow: 
+                inset 1px 1px 0px #fff,
+                0px 3px 0px #9e9386;
+        }
+        button.numero:active {
+            top: 3px;
+            box-shadow: inset 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        button.operador {
+            background-color: #697885;
+            box-shadow: 
+                inset 1px 1px 0px #8da0b0,
+                0px 3px 0px #3c464f;
+        }
+
+        button.limpar {
+            background-color: #b85444;
+            box-shadow: 
+                inset 1px 1px 0px #db7463,
+                0px 3px 0px #6e2c22;
+        }
+
+        button.igual {
+            background-color: #527e59;
+            grid-column: span 2;
+            box-shadow: 
+                inset 1px 1px 0px #7bb384,
+                0px 3px 0px #2d4a32;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculadora">
+    <div class="marca">
+        <span>Retro-89</span>
+        <span>Electronic</span>
+    </div>
+    
+    <div class="display-container">
+        <input type="text" id="display" value="0" readonly>
+    </div>
+
+    <div class="teclado">
+        <button class="limpar" onclick="limparDisplay()">C</button>
+        <button class="operador" onclick="adicionarCaractere('/')">/</button>
+        <button class="operador" onclick="adicionarCaractere('*')">×</button>
+        <button class="operador" onclick="adicionarCaractere('-')">-</button>
+
+        <button class="numero" onclick="adicionarCaractere('7')">7</button>
+        <button class="numero" onclick="adicionarCaractere('8')">8</button>
+        <button class="numero" onclick="adicionarCaractere('9')">9</button>
+        <button class="operador" onclick="adicionarCaractere('+')">+</button>
+
+        <button class="numero" onclick="adicionarCaractere('4')">4</button>
+        <button class="numero" onclick="adicionarCaractere('5')">5</button>
+        <button class="numero" onclick="adicionarCaractere('6')">6</button>
+        <button class="numero" onclick="adicionarCaractere('.')">.</button>
+
+        <button class="numero" onclick="adicionarCaractere('1')">1</button>
+        <button class="numero" onclick="adicionarCaractere('2')">2</button>
+        <button class="numero" onclick="adicionarCaractere('3')">3</button>
+        <button class="igual" onclick="calcular()">=</button>
+
+        <button class="numero" style="grid-column: span 2;" onclick="adicionarCaractere('0')">0</button>
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById('display');
+    let operacaoReiniciada = false;
+
+    function adicionarCaractere(caractere) {
+        // Se o display tiver apenas '0' ou vier de um resultado anterior, substitui o valor
+        if (display.value === '0' && caractere !== '.' || operacaoReiniciada) {
+            display.value = caractere;
+            operacaoReiniciada = false;
+        } else {
+            display.value += caractere;
+        }
+    }
+
+    function limparDisplay() {
+        display.value = '0';
+    }
+
+    function calcular() {
+        try {
+            // A função eval resolve a string matemática (Ex: "2+5*3")
+            let resultado = eval(display.value);
+            
+            // Trata se o resultado for quebrado para não estourar o display antigo
+            if (resultado.toString().includes('.')) {
+                resultado = parseFloat(resultado.toFixed(4));
+            }
+
+            display.value = resultado;
+            operacaoReiniciada = true; // Próximo número digitado limpa o display automaticamente
+        } catch (error) {
+            display.value = 'ERROR';
+            operacaoReiniciada = true;
+        }
+    }
+</script>
+
+</body>
+</html>
